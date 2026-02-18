@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Хомяк Кликер - ИСПРАВЛЕННЫЙ</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        .game {
+            background: white;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .balance {
+            font-size: 32px;
+            color: green;
+            margin: 20px;
+        }
+        .hamster {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 20px auto;
+            cursor: pointer;
+            border: 3px solid #ccc;
+            background-color: brown;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            transition: transform 0.1s;
+        }
+        .hamster:active {
+            transform: scale(0.9);
+        }
+        .shop {
+            margin-top: 30px;
+            border-top: 1px solid #ccc;
+            padding-top: 20px;
+        }
+        .skin {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+        button {
+            background: green;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background: gray;
+            cursor: not-allowed;
+        }
+        .preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game">
+        <h1>🐹 ХОМЯК КЛИКЕР 🐹</h1>
+        
+        <div class="balance">
+            Монет: <span id="money">0</span>
+        </div>
+        
+        <!-- Блок прокачки -->
+        <div style="background: #e0e0e0; padding: 10px; border-radius: 5px; margin: 10px 0;">
+            <div>Уровень клика: <span id="clickLevel">1</span> (+<span id="clickBonus">1</span> монет за клик)</div>
+            <button id="upgradeBtn" style="background: orange; width: 100%; margin-top: 10px;">
+                Прокачать клик (1000 монет)
+            </button>
+        </div>
+        
+        <div id="hamster" class="hamster">
+            🐹
+        </div>
+        
+        <div class="shop">
+            <h2>Магазин скинов:</h2>
+            <div id="shop"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============ ДАННЫЕ ИГРЫ ============
+        let money = 0;
+        let currentSkin = 'normal';
+        let clickLevel = 1;
+        let upgradeCost = 1000;
+        
+        let skins = {
+            normal: {
+                name: 'Обычный 🐹',
+                emoji: '🐹',
+                color: 'brown',
+                price: 0,
+                owned: true
+            },
+            cyber: {
+                name: 'Кибер 🤖',
+                emoji: '🤖',
+                color: 'blue',
+                price: 50,
+                owned: false
+            },
+            gold: {
+                name: 'Золотой 👑',
+                emoji: '👑',
+                color: 'gold',
+                price: 100,
+                owned: false
+            },
+            ninja: {
+                name: 'Ниндзя ⚔️',
+                emoji: '⚔️',
+                color: 'black',
+                price: 150,
+                owned: false
+            },
+            space: {
+                name: 'Космический 🚀',
+                emoji: '🚀',
+                color: 'purple',
+                price: 200,
+                owned: false
+            },
+            fire: {
+                name: 'Огненный 🔥',
+                emoji: '🔥',
+                color: 'red',
+                price: 250,
+                owned: false
+            },
+            ice: {
+                name: 'Ледяной ❄️',
+                emoji: '❄️',
+                color: 'lightblue',
+                price: 300,
+                owned: false
+            },
+            rainbow: {
+                name: 'Радужный 🌈',
+                emoji: '🌈',
+                color: 'pink',
+                price: 400,
+                owned: false
+            },
+            diamond: {
+                name: 'Алмазный 💎',
+                emoji: '💎',
+                color: 'cyan',
+                price: 500,
+                owned: false
+            }
+        };  // <- ВАЖНО! Здесь точка с запятой после закрывающей скобки
+
+        // ============ ЭЛЕМЕНТЫ ============
+        let moneyDisplay = document.getElementById('money');
+        let hamster = document.getElementById('hamster');
+        let shopDiv = document.getElementById('shop');
+
+        // ============ ФУНКЦИИ ============
+        
+        function updateScreen() {
+            moneyDisplay.innerText = money;
+            
+            // Обновляем информацию о прокачке
+            let clickLevelSpan = document.getElementById('clickLevel');
+            let clickBonusSpan = document.getElementById('clickBonus');
+            if (clickLevelSpan) clickLevelSpan.innerText = clickLevel;
+            if (clickBonusSpan) clickBonusSpan.innerText = clickLevel;
+            
+            // Обновляем кнопку прокачки
+            let upgradeBtn = document.getElementById('upgradeBtn');
+            if (upgradeBtn) {
+                upgradeBtn.innerText = `Прокачать клик (${upgradeCost} монет) - уровень ${clickLevel} → ${clickLevel + 1}`;
+                
+                if (money < upgradeCost) {
+                    upgradeBtn.style.background = 'gray';
+                    upgradeBtn.disabled = true;
+                } else {
+                    upgradeBtn.style.background = 'orange';
+                    upgradeBtn.disabled = false;
+                }
+            }
+            
+            // Обновляем хомяка
+            let skin = skins[currentSkin];
+            if (skin) {
+                hamster.style.backgroundColor = skin.color;
+                hamster.innerText = skin.emoji;
+            }
+            
+            showShop();
+        }
+        
+        function showShop() {
+            if (!shopDiv) return;
+            shopDiv.innerHTML = '';
+            
+            for (let skinName in skins) {
+                let skin = skins[skinName];
+                
+                let skinElement = document.createElement('div');
+                skinElement.className = 'skin';
+                
+                let leftDiv = document.createElement('div');
+                leftDiv.style.display = 'flex';
+                leftDiv.style.alignItems = 'center';
+                
+                let preview = document.createElement('div');
+                preview.className = 'preview';
+                preview.style.backgroundColor = skin.color;
+                preview.innerText = skin.emoji;
+                
+                let nameSpan = document.createElement('span');
+                nameSpan.innerText = skin.name;
+                
+                leftDiv.appendChild(preview);
+                leftDiv.appendChild(nameSpan);
+                
+                let button = document.createElement('button');
+                
+                if (skinName === currentSkin) {
+                    button.innerText = '✅ НАДЕТ';
+                    button.disabled = true;
+                } else if (skin.owned) {
+                    button.innerText = '👕 НАДЕТЬ';
+                    button.onclick = function(s) { 
+                        return function() { wearSkin(s); }; 
+                    }(skinName);
+                } else {
+                    button.innerText = `💰 КУПИТЬ (${skin.price})`;
+                    button.onclick = function(s) { 
+                        return function() { buySkin(s); }; 
+                    }(skinName);
+                }
+                
+                skinElement.appendChild(leftDiv);
+                skinElement.appendChild(button);
+                shopDiv.appendChild(skinElement);
+            }
+        }
+        
+        function buySkin(skinName) {
+            let skin = skins[skinName];
+            if (!skin) return;
+            
+            if (money >= skin.price) {
+                money = money - skin.price;
+                skin.owned = true;
+                currentSkin = skinName;
+                updateScreen();
+                saveGame();
+            } else {
+                alert('Не хватает монет! Нужно еще ' + (skin.price - money));
+            }
+        }
+        
+        function wearSkin(skinName) {
+            if (!skins[skinName]) return;
+            currentSkin = skinName;
+            updateScreen();
+            saveGame();
+        }
+        
+        function upgradeClick() {
+            if (money >= upgradeCost) {
+                money = money - upgradeCost;
+                clickLevel = clickLevel + 1;
+                upgradeCost = upgradeCost * 2;
+                updateScreen();
+                saveGame();
+            }
+        }
+        
+        // ============ КЛИК ПО ХОМЯКУ ============
+        hamster.onclick = function() {
+            money = money + clickLevel;
+            updateScreen();
+            
+            hamster.style.transform = 'scale(0.8)';
+            setTimeout(function() {
+                hamster.style.transform = 'scale(1)';
+            }, 100);
+        };
+        
+        // ============ КНОПКА ПРОКАЧКИ ============
+        let upgradeBtn = document.getElementById('upgradeBtn');
+        if (upgradeBtn) {
+            upgradeBtn.onclick = upgradeClick;
+        }
+        
+        // ============ СОХРАНЕНИЕ ============
+        function saveGame() {
+            let save = {
+                money: money,
+                currentSkin: currentSkin,
+                skins: skins,
+                clickLevel: clickLevel,
+                upgradeCost: upgradeCost
+            };
+            localStorage.setItem('hamsterGame', JSON.stringify(save));
+        }
+        
+        function loadGame() {
+            let save = localStorage.getItem('hamsterGame');
+            if (save) {
+                try {
+                    save = JSON.parse(save);
+                    money = save.money || 0;
+                    currentSkin = save.currentSkin || 'normal';
+                    
+                    // Восстанавливаем скины, но сохраняем новые
+                    if (save.skins) {
+                        for (let skinName in save.skins) {
+                            if (skins[skinName]) {
+                                skins[skinName].owned = save.skins[skinName].owned || false;
+                            }
+                        }
+                    }
+                    
+                    clickLevel = save.clickLevel || 1;
+                    upgradeCost = save.upgradeCost || 1000;
+                } catch (e) {
+                    console.log('Ошибка загрузки');
+                }
+            }
+        }
+        
+        // Автосохранение
+        setInterval(saveGame, 5000);
+        window.onbeforeunload = saveGame;
+        
+        // Запуск
+        loadGame();
+        updateScreen();
+    </script>
+</body>
+</html>
